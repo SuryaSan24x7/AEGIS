@@ -10,6 +10,7 @@ import {
   CircleCheck,
   Clock3,
   Code2,
+  Download,
   FileCode2,
   ExternalLink,
   Filter,
@@ -22,7 +23,7 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
+  Radio,
   Timer,
   X,
 } from "lucide-react";
@@ -40,6 +41,7 @@ import { DEMO_FILES, DEMO_LABEL } from "@/lib/audit/demo";
 import { NETWORKS, getNetwork } from "@/lib/audit/networks";
 import { getOnchainInfo } from "@/lib/audit/onchain.functions";
 import { runPipeline } from "@/lib/audit/pipeline";
+import { downloadFoundrySourceBundle, hasVerifiedSource } from "@/lib/audit/foundry-export";
 import { SCANNERS } from "@/lib/audit/scanners";
 import type { AuditQaCitation } from "@/lib/audit/qa";
 import { useAuditStore } from "@/lib/audit/store";
@@ -63,6 +65,17 @@ export function AuditWorkspace() {
   const [activeView, setActiveView] = useState("findings");
   const fetchOnchain = useServerFn(getOnchainInfo);
 
+  function saveFoundryBundle(audit: Audit) {
+    try {
+      const filename = downloadFoundrySourceBundle(audit);
+      if (filename) toast.success(`Foundry source bundle downloaded · ${filename}`);
+    } catch (error) {
+      toast.error(
+        `Could not export verified source: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
   async function handleScan(request: ScanSubmit) {
     setRunning(true);
     setSelectedFindingId(null);
@@ -79,7 +92,10 @@ export function AuditWorkspace() {
     const result = await runPipeline(auditRequest, upsert);
     setRunning(false);
     if (result.status === "error") toast.error(result.error ?? "The audit could not be completed.");
-    else toast.success(`Audit complete · ${result.findings.length} unique finding${result.findings.length === 1 ? "" : "s"}`);
+    else {
+      toast.success(`Audit complete · ${result.findings.length} unique finding${result.findings.length === 1 ? "" : "s"}`);
+      if (request.inputKind === "address" && hasVerifiedSource(result)) saveFoundryBundle(result);
+    }
   }
 
   const visibleFindings = useMemo(() => {
@@ -186,7 +202,7 @@ export function AuditWorkspace() {
         >
           <div>
             <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-primary">
-              <Sparkles className="size-3.5" aria-hidden="true" /> Aegis early access
+              <Radio className="size-3.5" aria-hidden="true" /> Aegis early access
             </p>
             <h2 id="waitlist-heading" className="font-display text-lg font-semibold">
               Get early access to Aegis
@@ -211,7 +227,14 @@ export function AuditWorkspace() {
           <section className="min-w-0 space-y-5" aria-live="polite">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-semibold"><Activity className="size-4 text-primary" /> Analysis report</h2>
-              {current && <span className="font-mono text-[10px] uppercase text-muted-foreground">{current.status} · {formatDate(current.createdAt)}</span>}
+              <div className="flex items-center gap-3">
+                {current && <span className="font-mono text-[10px] uppercase text-muted-foreground">{current.status} · {formatDate(current.createdAt)}</span>}
+                {current && hasVerifiedSource(current) && (
+                  <Button type="button" variant="outline" size="sm" onClick={() => saveFoundryBundle(current)}>
+                    <Download className="size-3.5" /> Foundry ZIP
+                  </Button>
+                )}
+              </div>
             </div>
             {current ? (
               <>
@@ -505,7 +528,7 @@ function TriagePanel({ audit, onSelectFinding }: { audit: Audit; onSelectFinding
   return (
     <div className="space-y-5">
       <section className="border-y border-border bg-card/40 px-4 py-4 sm:px-5">
-        <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-wider text-primary"><Sparkles className="size-3.5" /> Executive summary <span className="text-muted-foreground">· rules-based triage</span></p>
+        <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-wider text-primary"><ListChecks className="size-3.5" /> Executive summary <span className="text-muted-foreground">· rules-based triage</span></p>
         <p className="text-sm leading-6">{summary.executiveSummary}</p>
       </section>
       {priorityFindings.length > 0 && <section><h3 className="mb-2 flex items-center gap-2 text-xs font-semibold"><ArrowUpRight className="size-3.5 text-high" /> Remediation queue</h3><div className="divide-y divide-border border-y border-border">{priorityFindings.slice(0, 8).map((finding, index) => <button type="button" key={finding.id} onClick={() => onSelectFinding(finding.id)} className="flex w-full items-center gap-3 py-3 text-left hover:bg-accent/50"><span className="font-mono text-[10px] text-muted-foreground">{String(index + 1).padStart(2, "0")}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-medium">{finding.title}</span><span className="mt-1 block truncate text-[10px] text-muted-foreground">{finding.recommendation}</span></span><SeverityChip severity={finding.severity} /></button>)}</div></section>}

@@ -176,7 +176,7 @@ export function AuditQaPanel({
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <p className="flex min-w-0 items-center gap-1.5 text-[10px] leading-4 text-muted-foreground">
-            <ShieldAlert className="size-3.5 shrink-0" /> AI explanations are not a substitute for manual review.
+            <ShieldAlert className="size-3.5 shrink-0" /> Explanations are not a substitute for manual review.
           </p>
           <div className="flex items-center gap-3">
             <span className="font-mono text-[10px] text-muted-foreground">

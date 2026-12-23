@@ -47,7 +47,7 @@ function stages(withOnchain: boolean): PipelineStage[] {
   s.push(
     { id: "correlate", label: "Correlating & deduplicating findings", status: "pending" },
     { id: "score", label: "Computing security score", status: "pending" },
-    { id: "ai", label: "AI triage & executive summary", status: "pending" },
+    { id: "ai", label: "Triage & executive summary", status: "pending" },
   );
   return s;
 }

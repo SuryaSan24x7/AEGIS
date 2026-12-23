@@ -1,0 +1,66 @@
+name: Slither analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  slither:
+    name: Analyze Solidity contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Verify Foundry project
+        run: |
+          test -f foundry.toml || { echo "::error::foundry.toml is missing; configure the Foundry project before running Slither."; exit 1; }
+          test -d src || { echo "::error::src/ is missing; expected Solidity sources in src/."; exit 1; }
+          find src -type f -name '*.sol' -print -quit | grep -q . || { echo "::error::No Solidity files found under src/."; exit 1; }
+
+      - name: Run Slither
+        id: slither
+        uses: crytic/slither-action@v0.4.2
+        with:
+          target: .
+          sarif: results.sarif
+          # Valid values: none, low, medium, high. Start at none for baseline audits.
+          fail-on: medium
+          slither-args: --filter-paths '(^|/)(test|script|lib)/'
+
+      - name: Save readable report
+        if: always()
+        env:
+          SLITHER_REPORT: ${{ steps.slither.outputs.stdout }}
+        run: |
+          if [ -n "$SLITHER_REPORT" ]; then
+            printf '%s\n' "$SLITHER_REPORT" > slither-report.txt
+          else
+            printf '%s\n' "Slither did not produce a readable report. See the Run Slither step logs." > slither-report.txt
+          fi
+
+      - name: Upload SARIF to code scanning
+        if: always() && steps.slither.outputs.sarif != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ steps.slither.outputs.sarif }}
+
+      - name: Upload reports as workflow artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slither-reports
+          path: |
+            slither-report.txt
+            results.sarif
+          if-no-files-found: warn
+          retention-days: 30

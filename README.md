@@ -2,11 +2,93 @@
 
 Smart contract security
 
+- **Live:** [aegis-auditing.vercel.app](https://aegis-auditing.vercel.app/)
+- **Repository:** [github.com/SuryaSan24x7/AEGIS](https://github.com/SuryaSan24x7/AEGIS)
+- **Created by:** Suraj Gyaneshwar Waghmare
+- **Contact:** [waghmaresuraj159@gmail.com](mailto:waghmaresuraj159@gmail.com)
+
 Task: Build a Production-Ready Solidity Smart Contract Auditing Platform
 
 Build a web-based Solidity smart-contract security and auditing platform inspired by products such as SolidityScan, with modular static analysis, symbolic execution, fuzzing, property testing, bytecode analysis, and security scoring.
 
 Reference: https://solidityscan.com/
+
+## How Aegis Works
+
+1. **Accept an audit target**
+   - Enter an EVM contract address, paste Solidity source, upload `.sol`/project files, or run the built-in vulnerable demo.
+   - Uploads may include a ZIP repository or Foundry/Hardhat/Truffle configuration files.
+
+2. **Resolve deployed code**
+   - For on-chain audits, Aegis queries public JSON-RPC endpoints for runtime bytecode.
+   - It detects EIP-1967 transparent/beacon proxies and EIP-1167 minimal proxies, then follows implementation addresses when possible.
+   - Verified Solidity sources are retrieved from Sourcify.
+   - When verified source is available, Aegis automatically downloads a Foundry ZIP containing the fetched Solidity files, a `foundry.toml` scaffold, and source metadata. Use the **Foundry ZIP** button on the report to download it again.
+
+3. **Parse and analyze**
+   - A lightweight Solidity parser extracts contracts, inheritance, imports, pragma values, state variables, functions, line ranges, and function bodies.
+   - The bytecode decoder scans EVM opcodes, function-selector patterns, proxy markers, and EIP-170 contract size.
+   - Static, symbolic-style, property/fuzz-style, cross-chain, and bytecode adapters run independently.
+
+4. **Normalize and correlate findings**
+   - Raw findings are deduplicated by rule and location.
+   - Findings from multiple scanners are correlated within a contract/function and nearby source lines.
+   - The result receives a confidence label: `scanner-confirmed`, `potential-issue`, or `needs-manual-verification`.
+
+5. **Score and prioritize**
+   - A deterministic security score starts at 100.
+   - Severity and detector confidence determine deductions, with vulnerability-class caps preventing repeated findings from dominating the score.
+   - Findings are ranked and converted into remediation guidance and attack scenarios.
+
+The output is an automated screening aid, not a guarantee of safety. Business logic, economic assumptions, governance, and off-chain dependencies still require manual review.
+
+## Libraries and Audit Engines
+
+### Audit implementation
+
+- **Native Web Fetch + JSON-RPC** - retrieves deployed bytecode and storage slots, with RPC failover and bounded request timeouts.
+- **Sourcify API** - resolves verified source and compiler metadata for on-chain contracts.
+- **fflate** - reads uploaded ZIP repositories in the browser.
+- **Zod** - validates audit and Q&A server-function inputs.
+- **Zustand** - stores audit reports and workspace state in the browser.
+- **TanStack Start / React / TanStack Query** - provides the SSR application, server functions, routing, and client data infrastructure.
+- **Vitest** - runs unit tests for parser, correlation, cross-chain, upgradeability, reference, and Q&A behavior.
+- **Supabase** - persists waitlist signups and supports deployment configuration.
+
+### Built-in audit detectors
+
+The current engines are **WASM-free, in-browser compatible rule implementations**. They provide screening logic modeled on established tool categories, but they do not execute native Slither, Aderyn, Solhint, Mythril, Echidna, or Foundry binaries.
+
+- **Slither-compatible rules** - reentrancy, access control, unchecked calls, delegatecall, selfdestruct, and state-variable patterns.
+- **Aderyn-compatible rules** - centralization, precision loss, oracle assumptions, unbounded loops, and deprecated primitives.
+- **Solhint-compatible rules** - pragma, assembly, hardcoded addresses, naming, and gas/style issues.
+- **Mythril-class symbolic reachability** - heuristically evaluates dangerous sinks reachable from public/external functions.
+- **Property-fuzzer heuristics** - checks representative solvency, access, DoS-loop, and arithmetic invariants and reports counterexample-style evidence.
+- **Bytecode analyzer** - decodes opcodes and identifies dangerous operations, proxy markers, selector surface, and EIP-170 size limits.
+- **LayerZero V2 / OFT rules** - checks peer/delegate configuration, endpoint authentication, enforced options, and OFT review scope.
+
+The optional audit Q&A surface uses the application server gateway and citations from the current report; it does not replace deterministic findings or manual security review.
+
+## GitHub Actions Slither Scan
+
+The workflow at `.github/workflows/slither.yml` runs the official Slither action on every push to `main` and every pull request targeting `main`. It uses Foundry's `foundry.toml` and `src/`, excludes findings from `test/`, `script/`, and `lib/`, uploads SARIF to GitHub code scanning when available, and saves a readable text report plus SARIF as workflow artifacts.
+
+### Enable and view results
+
+1. Run an on-chain audit with verified Sourcify source, then extract the automatically downloaded Foundry ZIP at the root of the repository. Review the source and resolve any required dependency imports/remappings.
+2. Make sure the repository contains `foundry.toml` and Solidity files under `src/`. The Slither action installs Foundry and project dependencies in the GitHub-hosted runner; no local Slither setup is needed.
+3. Keep the workflow at `.github/workflows/slither.yml` and push it to `main`, or open a pull request targeting `main`.
+4. Open the repository's **Actions** tab and select the **Slither analysis** run. Download **slither-reports** from the run's **Artifacts** section for the text report and SARIF file.
+5. When GitHub code scanning is enabled for the repository, view uploaded findings under **Security → Code scanning**. SARIF upload is best-effort so private repositories without Advanced Security can still use the downloadable report.
+
+The workflow defaults to `fail-on: medium`: medium, high, and critical findings fail the Slither step. To change the initial CI threshold, edit `fail-on` in the workflow:
+
+- `none` - report findings without failing due to findings.
+- `low` - fail on low and higher findings.
+- `medium` - fail on medium and higher findings.
+- `high` - fail on high and critical findings.
+
+The source ZIP only contains files fetched from Sourcify. External Solidity dependencies may need to be added to `lib/` and remappings configured before the workflow can compile the project.
 
 1. Core Objective
 
@@ -1829,8 +1911,8 @@ Build the MVP end-to-end first, ensure every scanner actually executes successfu
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
+git clone https://github.com/SuryaSan24x7/AEGIS.git
+cd AEGIS
 npm i
 npm run dev
 ```

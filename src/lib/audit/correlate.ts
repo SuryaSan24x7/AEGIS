@@ -7,7 +7,7 @@ import type { Confidence, Finding, Severity } from "./types";
  * 2. Cross-scanner correlation: findings from different engines that point at the
  *    same vulnerability class + contract + function + line neighborhood are merged
  *    into one finding whose `correlatedBy` lists every agreeing scanner.
- * 3. AI verdict labeling: multi-scanner agreement or high confidence upgrades a
+ * 3. Verdict labeling: multi-scanner agreement or high confidence upgrades a
  *    finding to "scanner-confirmed"; single low-confidence hits are marked
  *    "needs-manual-verification".
  */
