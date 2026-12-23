@@ -1,0 +1,208 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Aegis — Smart Contract Security Platform
+ * Dark-first "security operations" aesthetic.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-critical: var(--critical);
+  --color-critical-foreground: var(--critical-foreground);
+  --color-high: var(--high);
+  --color-high-foreground: var(--high-foreground);
+  --color-medium: var(--medium);
+  --color-medium-foreground: var(--medium-foreground);
+  --color-low: var(--low);
+  --color-low-foreground: var(--low-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-optimization: var(--optimization);
+  --color-optimization-foreground: var(--optimization-foreground);
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --background: oklch(0.145 0.014 258);
+  --foreground: oklch(0.93 0.01 250);
+  --card: oklch(0.175 0.015 258);
+  --card-foreground: oklch(0.93 0.01 250);
+  --popover: oklch(0.19 0.016 258);
+  --popover-foreground: oklch(0.93 0.01 250);
+  --primary: oklch(0.78 0.17 162);
+  --primary-foreground: oklch(0.16 0.03 170);
+  --secondary: oklch(0.22 0.016 258);
+  --secondary-foreground: oklch(0.9 0.01 250);
+  --muted: oklch(0.22 0.016 258);
+  --muted-foreground: oklch(0.62 0.015 252);
+  --accent: oklch(0.24 0.02 240);
+  --accent-foreground: oklch(0.92 0.01 250);
+  --destructive: oklch(0.62 0.22 25);
+  --destructive-foreground: oklch(0.97 0.01 250);
+  --border: oklch(0.26 0.015 258);
+  --input: oklch(0.28 0.015 258);
+  --ring: oklch(0.78 0.17 162);
+
+  --critical: oklch(0.62 0.23 25);
+  --critical-foreground: oklch(0.98 0.01 20);
+  --high: oklch(0.72 0.18 52);
+  --high-foreground: oklch(0.18 0.04 55);
+  --medium: oklch(0.82 0.15 90);
+  --medium-foreground: oklch(0.2 0.04 90);
+  --low: oklch(0.72 0.12 235);
+  --low-foreground: oklch(0.17 0.03 240);
+  --info: oklch(0.62 0.02 250);
+  --info-foreground: oklch(0.96 0.01 250);
+  --optimization: oklch(0.75 0.13 195);
+  --optimization-foreground: oklch(0.16 0.03 200);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: oklch(0.78 0.17 162 / 0.25);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.3 0.015 258);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.38 0.015 258);
+  }
+}
+
+@utility text-glow-primary {
+  text-shadow: 0 0 24px oklch(0.78 0.17 162 / 0.45);
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(oklch(0.26 0.015 258 / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.26 0.015 258 / 0.35) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@utility bg-hero-radial {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, oklch(0.78 0.17 162 / 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 85% 20%, oklch(0.72 0.12 235 / 0.08), transparent 60%);
+}
+
+@utility card-ring {
+  box-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.04) inset,
+    0 12px 40px -18px oklch(0 0 0 / 0.7);
+}
+
+@utility animate-scan-line {
+  animation: scan-line 2.4s linear infinite;
+}
+
+@keyframes scan-line {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@utility animate-pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+/* Code viewer */
+.code-viewer {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  tab-size: 4;
+}
+.code-viewer .tok-keyword {
+  color: oklch(0.78 0.14 300);
+}
+.code-viewer .tok-type {
+  color: oklch(0.78 0.13 195);
+}
+.code-viewer .tok-string {
+  color: oklch(0.8 0.13 120);
+}
+.code-viewer .tok-comment {
+  color: oklch(0.52 0.015 252);
+  font-style: italic;
+}
+.code-viewer .tok-number {
+  color: oklch(0.78 0.15 60);
+}
+.code-viewer .tok-pragma {
+  color: oklch(0.62 0.02 250);
+}
+.code-viewer .tok-global {
+  color: oklch(0.78 0.12 25);
+}
