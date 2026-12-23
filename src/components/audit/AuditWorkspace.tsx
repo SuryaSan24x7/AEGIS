@@ -196,24 +196,6 @@ export function AuditWorkspace() {
           )}
         </section>
 
-        <section
-          aria-labelledby="waitlist-heading"
-          className="mb-6 grid gap-4 border-y border-border/70 bg-card/30 py-4 sm:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.9fr)] sm:items-center sm:gap-8 sm:py-5"
-        >
-          <div>
-            <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-primary">
-              <Radio className="size-3.5" aria-hidden="true" /> Aegis early access
-            </p>
-            <h2 id="waitlist-heading" className="font-display text-lg font-semibold">
-              Get early access to Aegis
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Join the list and register your interest in the smart contract security workspace.
-            </p>
-          </div>
-          <WaitlistSignup />
-        </section>
-
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(330px,0.78fr)_minmax(0,1.7fr)]">
           <aside className="space-y-5 xl:sticky xl:top-5">
             <div className="flex items-center justify-between">
@@ -293,6 +275,24 @@ export function AuditWorkspace() {
             )}
           </section>
         </div>
+
+        <section
+          aria-labelledby="waitlist-heading"
+          className="mt-10 grid gap-4 border-y border-border/70 bg-card/30 py-4 sm:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.9fr)] sm:items-center sm:gap-8 sm:py-5"
+        >
+          <div>
+            <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-primary">
+              <Radio className="size-3.5" aria-hidden="true" /> Aegis early access
+            </p>
+            <h2 id="waitlist-heading" className="font-display text-lg font-semibold">
+              Get early access to Aegis
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Join the list and register your interest in the smart contract security workspace.
+            </p>
+          </div>
+          <WaitlistSignup />
+        </section>
       </main>
     </div>
   );
