@@ -94,6 +94,10 @@ function lineOfIndex(content: string, idx: number): number {
   return content.slice(0, idx).split("\n").length;
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 // ─── Rules ──────────────────────────────────────────────────────────────────
 
 export const RULES = {
@@ -1018,10 +1022,11 @@ export function runDetectors(
           .map((p) => p.split(/\s+/).pop()!)
           .filter(Boolean);
         for (const p of addrParams) {
-          const assigned = new RegExp(`\\b\\w+\\s*=\\s*${p}\\s*;`).test(body);
+          const param = escapeRegExp(p);
+          const assigned = new RegExp(`\\b\\w+\\s*=\\s*${param}\\s*;`).test(body);
           const checked =
-            new RegExp(`${p}\\s*!=\\s*address\\s*\\(\\s*0\\s*\\)`).test(body) ||
-            new RegExp(`${p}\\s*==\\s*address\\s*\\(\\s*0\\s*\\)`).test(body);
+            new RegExp(`${param}\\s*!=\\s*address\\s*\\(\\s*0\\s*\\)`).test(body) ||
+            new RegExp(`${param}\\s*==\\s*address\\s*\\(\\s*0\\s*\\)`).test(body);
           if (assigned && !checked) {
             out.push(
               finding(RULES.MISSING_ZERO_CHECK, {
