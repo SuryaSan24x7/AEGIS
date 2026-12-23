@@ -71,12 +71,12 @@ The optional audit Q&A surface uses the application server gateway and citations
 
 ## GitHub Actions Slither Scan
 
-The workflow at `.github/workflows/slither.yml` runs the official Slither action on every push to `main` and every pull request targeting `main`. It uses Foundry's `foundry.toml` and `src/`, excludes findings from `test/`, `script/`, and `lib/`, uploads SARIF to GitHub code scanning when available, and saves a readable text report plus SARIF as workflow artifacts.
+The workflow at `.github/workflows/slither.yml` runs on every push to `main` and every pull request targeting `main`. It runs the official Slither action only when Solidity sources exist under `src/`; otherwise it reports that analysis was skipped, so repositories without contracts pass without a false failure. For scans, it uses Foundry's `foundry.toml`, excludes findings from `test/`, `script/`, and `lib/`, uploads SARIF to GitHub code scanning when available, and saves a readable text report plus SARIF as workflow artifacts.
 
 ### Enable and view results
 
 1. Run an on-chain audit with verified Sourcify source, then extract the automatically downloaded Foundry ZIP at the root of the repository. Review the source and resolve any required dependency imports/remappings.
-2. Make sure the repository contains `foundry.toml` and Solidity files under `src/`. The Slither action installs Foundry and project dependencies in the GitHub-hosted runner; no local Slither setup is needed.
+2. Make sure the repository contains `foundry.toml` and Solidity files under `src/`; without Solidity sources, the workflow skips Slither. The Slither action installs Foundry and project dependencies in the GitHub-hosted runner; no local Slither setup is needed.
 3. Keep the workflow at `.github/workflows/slither.yml` and push it to `main`, or open a pull request targeting `main`.
 4. Open the repository's **Actions** tab and select the **Slither analysis** run. Download **slither-reports** from the run's **Artifacts** section for the text report and SARIF file.
 5. When GitHub code scanning is enabled for the repository, view uploaded findings under **Security → Code scanning**. SARIF upload is best-effort so private repositories without Advanced Security can still use the downloadable report.

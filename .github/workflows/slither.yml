@@ -21,13 +21,19 @@ jobs:
           submodules: recursive
 
       - name: Verify Foundry project
+        id: verify
         run: |
+          if [ ! -d src ] || ! find src -type f -name '*.sol' -print -quit | grep -q .; then
+            echo "::notice::No Solidity sources found under src/; skipping Slither analysis."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           test -f foundry.toml || { echo "::error::foundry.toml is missing; configure the Foundry project before running Slither."; exit 1; }
-          test -d src || { echo "::error::src/ is missing; expected Solidity sources in src/."; exit 1; }
-          find src -type f -name '*.sol' -print -quit | grep -q . || { echo "::error::No Solidity files found under src/."; exit 1; }
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
 
       - name: Run Slither
         id: slither
+        if: steps.verify.outputs.enabled == 'true'
         uses: crytic/slither-action@v0.4.2
         with:
           target: .
@@ -37,7 +43,7 @@ jobs:
           slither-args: --filter-paths '(^|/)(test|script|lib)/'
 
       - name: Save readable report
-        if: always()
+        if: always() && steps.verify.outputs.enabled == 'true'
         env:
           SLITHER_REPORT: ${{ steps.slither.outputs.stdout }}
         run: |
@@ -48,14 +54,14 @@ jobs:
           fi
 
       - name: Upload SARIF to code scanning
-        if: always() && steps.slither.outputs.sarif != ''
+        if: always() && steps.verify.outputs.enabled == 'true' && steps.slither.outputs.sarif != ''
         continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: ${{ steps.slither.outputs.sarif }}
 
       - name: Upload reports as workflow artifacts
-        if: always()
+        if: always() && steps.verify.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: slither-reports
